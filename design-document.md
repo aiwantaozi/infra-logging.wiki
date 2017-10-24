@@ -11,7 +11,7 @@
 ## Basic Functionality
 1. Cluster level log set and collect
 2. Namespace level log set and collect, namespace target will not overwrite the cluster log.
-3. Rancher service level log set and collect, As a user deploys a container/service a user can specify a log path, along with log types such as Apache, Nginx, Syslog, log4j, etc for the actual log line.
+3. Rancher service level log set and collect, As a user deploys a container/service a user can specify a log path, along with log types such as Apache, Nginx, Syslog, log4j
 4. When the log configuration changes, the fluentd process should be reloaded, and use the latest config.
 5. Support data store Elasticsearch, Splunk, Syslog and Kafka. 
 6. Support service log format Apache, Nginx, Syslog, log4j.
@@ -27,10 +27,10 @@
 5. Will use k8s CRD field "resourceVersion" to get the latest log version, generate the latest config, diff with current node config, if changed, will generate new configuration and reload fluentd. 
 5. Collecting docker log, the config generate will use fluentd kubernete metadata plugin to collect docker log, and it will add more tag, like the namespace.
 6. Sending log to Elasticsearch.
-7. Support different namespace logging, user could configure different target in different namespace, the namespace target could not overwrite the cluster target.
+7. Support different namespace logging, user could configure different target in the different namespace, the namespace target could not overwrite the cluster target.
 8. When Rancher Logging is enabled, we will disable logging drivers for containers and ignore them in the compose files.
-9. When it reloads fail, will fail in the health check. K8s support health check for command, http, tcp, also could config the Probes, like initialDelaySeconds, periodSeconds, timeoutSeconds...Need to decide health check strategy.
-10. For some thidpart resource need access credential and extra label in fluentd, also need to be handler. For example:
+9. When it reloads fail, will fail in the health check. K8s support health check for command, HTTP, TCP, also could config the Probes, like initialDelaySeconds, periodSeconds, timeoutSeconds...Need to decide health check strategy.
+10. For some third-party resource need access credential and extra-label in fluentd, also need to be handler. For example:
 
 ```
 <match es.**>
@@ -57,14 +57,14 @@
 ### k8s Service log: support generate service log annotation, mount log file to host
 1. Collecting service log. For service/container log, user can define the log path and the log format, support format include Apache, Nginx, Syslog, log4j. Add supported fluentd plugin in the docker image.
 2. Need to update Rancher agent to create a volume mount the user log to host path /var/log/volumes/<namespace>/<stack>/<service>/<format>/*.log, <namespace> and so on will be replaced, including the information about namespace, stack, service, format. 
-4. All the host have the same namespace configuration in fluentd, fluentd will get file in path  /var/log/volumes/<namespace>/**, if some namespace only in the fluentd config, but node don't have this namepsace's pod, fluentd with get nothing and silence with error.
+4. All the host have the same namespace configuration in fluentd, fluentd will get files in path  /var/log/volumes/<namespace>/**, if some namespace only in the fluentd config, but node don't have this namespace's pod, fluentd will get nothing and silence without any error.
 
 ### Fluentd Plugin
 1. About the user-defined service, we need to write a fluentd plugin to collect the info from the path and add tag for namespace, stack, service, format
 2. The fluentd plugin will handle to get the service log under the path /var/log/volumes/, and match the related log format, output target.
 
 ### Improve
-1. Integrating with rancher, use catalog to deploy the logging.
+1. Integrating with rancher, use the catalog to deploy the logging.
 2. Supporting for more storage, include Elasticsearch, Splunk, Kafka.
 
 <br>
