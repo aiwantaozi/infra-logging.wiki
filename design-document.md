@@ -71,7 +71,7 @@
 The workflow is like this picture:
 <br>
 
-![sequence workflow](https://github.com/aiwantaozi/draw/blob/master/logging_sequence.jpg)
+![sequence workflow](https://github.com/aiwantaozi/draw/blob/master/logging_sequence2.jpg)
 
 Main conponment:
 <br>
