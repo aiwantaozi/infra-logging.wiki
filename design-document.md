@@ -23,7 +23,7 @@
 1. Defining logging CustomerResourceDefine, cluster logging and namespace logging share the same CRD, but name and namespace are different.
 2. Using the kubectl to trigger the change instead of UI.
 3. Running fluentd. First time deploy, it will get the fluentd configuration from k8s and build the fluentd configure file.
-4. Watching cluster level logging CRD change, namespace level logging CRD change. After deployed, watch the CRD change from k8s, include ClusterLogging, Logging, Pod resource.
+4. Watching cluster level logging CRD change, namespace level logging CRD change. After deployed, watch the CRD change from k8s, include ClusterLogging, Logging.
 5. Will use k8s CRD field "resourceVersion" to get the latest log version, generate the latest config, diff with current node config, if changed, will generate new configuration and reload fluentd. 
 5. Collecting docker log, the config generate will use fluentd kubernete metadata plugin to collect docker log, and it will add more tag, like the namespace.
 6. Sending log to Elasticsearch.
