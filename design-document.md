@@ -370,7 +370,7 @@ spec:
   volumes:
   - name: hostdir
     hostPath:
-      path: /var/log/volumes/namespaceA/mystack/myservice
+      path: /var/log/volumes/namespaceA/mystack/myservice/apacheType/
       type: DirectoryOrCreate
 ```
 
