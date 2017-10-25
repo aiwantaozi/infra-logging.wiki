@@ -89,7 +89,7 @@ Fluentd file:
    path  /var/log/containers/*.log
    pos_file  /fluentd/etc/fluentd-cluster-logging.pos
    time_format  %Y-%m-%dT%H:%M:%S
-   tag  clusterlogging.*
+   tag  k8slogs.*
    format  json
    read_from_head  true
 </source>
@@ -98,28 +98,30 @@ Fluentd file:
    bind  0.0.0.0
    port  24220
 </source>
-<filter  clusterlogging.**>
+<filter  k8slogs.**>
    type  kubernetes_metadata
    merge_json_log  true
    preserve_json_log  true
 </filter>
-<filter  clusterlogging.**>
+<filter  k8slogs.**>
    @type  record_transformer
    enable_ruby  true
    <record>
       kubernetes_namespace_container_name $${record["kubernetes"]["namespace_name"]}.$${record["kubernetes"]["container_name"]}     
    </record>
 </filter>
-<match  clusterlogging.**>
+<match  k8slogs.**>
    @type  rewrite_tag_filter
    rewriterule1  kubernetes_namespace_container_name    ^(.+)$$  kubernetes.$$1
 </match>
 
-<filter  clusterlogging.**>
+<filter  k8slogs.**>
    @type  record_transformer #Remove the unnecessary field as the information is already available in other fields.
    remove_keys  kubernetes_namespace_container_name
 </filter>
-<match  clusterlogging.**>
+<match  k8slogs.**>
+  @copy
+  <store> # cluster storage
     @type  elasticsearch
     host  es-client-lb.es-cluster.rancher.internal
     port  9200
@@ -129,6 +131,19 @@ Fluentd file:
     type_name  access_log
     tag_key  @log_name
     flush_interval  1s
+  </store>
+
+  <store> #namespace A storage
+    @type  elasticsearch
+    host  es-client-lb.es-cluster.rancher.internal
+    port  9200
+    logstash_format  true
+    logstash_prefix  rancher-k8s-testing
+    logstash_dateformat  %Y%m%d             include_tag_key  true
+    type_name  access_log
+    tag_key  @log_name
+    flush_interval  1s
+  </store>
 </match>
 
 
@@ -157,42 +172,7 @@ Fluentd file:
   format syslog
 </source>
 
-<source>
-   @type  tail
-   path  /var/log/containers/*.log
-   pos_file  /fluentd/etc/fluentd-cluster-logging.pos
-   time_format  %Y-%m-%dT%H:%M:%S
-   tag  namespacelogging.*
-   format  json
-   read_from_head  true
-</source>
-<source>
-   @type  monitor_agent
-   bind  0.0.0.0
-   port  24220
-</source>
-<filter  namespacelogging.**>
-   type  kubernetes_metadata
-   merge_json_log  true
-   preserve_json_log  true
-</filter>
-<filter  namespacelogging.**>
-   @type  record_transformer
-   enable_ruby  true
-   <record>
-      kubernetes_namespace_container_name $${record["kubernetes"]["namespace_name"]}.$${record["kubernetes"]["container_name"]}     
-   </record>
-</filter>
-<match  namespacelogging.**>
-   @type  rewrite_tag_filter
-   rewriterule1  kubernetes_namespace_container_name    ^(.+)$$  kubernetes.$$1
-</match>
-
-<filter  namespacelogging.**>
-   @type  record_transformer #Remove the unnecessary field as the information is already available in other fields.
-   remove_keys  kubernetes_namespace_container_name
-</filter>
-<match  namespacelogging.**>
+<match  namespacelogging.var.log.volumes.namespaceA.**>
     @type  elasticsearch
     host  es-client-lb.es-cluster.rancher.internal
     port  9200
@@ -204,7 +184,7 @@ Fluentd file:
     flush_interval  1s
 </match>
 
-<match  namespacelogging.var.log.volumes.namespaceA.**>         
+<match  namespacelogging.var.log.volumes.namespaceB.**>         
     @type  elasticsearch
     host  es-client-lb.es-cluster.rancher.internal            
     port  9200
@@ -327,7 +307,7 @@ JSON:
 apiVersion: "rancher.com/v1"
 kind: Logging
 metadata:
-  name: clusterlogging
+  name: k8slogs
   namespace: cattle-system
 target: 
   output_type: elasticsearch
