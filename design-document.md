@@ -216,7 +216,7 @@ Log output example:
 "10.42.147.50 - - [10/Oct/2017:07:33:26 +0000] \"GET / HTTP/1.1\" 304 0 \"-\" \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_12_6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/61.0.3163.100 Safari/537.36\" \"192.168.16.1\"\r\n","stream":"stdout"
 ```
 
-Fluentd output example:
+Fluentd stdout output example:
 ```
  @timestamp          October 23rd 2017, 16:01:10.000
  _id          AV9O690WEc-rbWmWKtyB
@@ -263,6 +263,46 @@ JSON:
    1508799670000
   ]
 }
+```
+
+
+Fluentd Service log output:
+JSON:
+```
+{
+  "_index": "logstash-2010.08.23",
+  "_type": "fluentd",
+  "_id": "AV-VVCi3SqQCnf5RjWKO",
+  "_version": 1,
+  "_score": null,
+  "_source": {
+    "remote": "123.65.150.10",
+    "host": "-",
+    "user": "-",
+    "method": "POST",
+    "path": "/wordpress3/wp-admin/admin-ajax.php",
+    "code": "200",
+    "size": "2",
+    "referer": "http://www.example.com/wordpress3/wp-admin/post-new.php",
+    "agent": "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_4; en-US) AppleWebKit/534.3 (KHTML, like Gecko) Chrome/6.0.472.25 Safari/534.3",
+    "tag": "servicelog.var.log.volumes.ns-1.mystack.myservice.nginx.mylog.log",
+    "namespace": "ns-1",
+    "stack_name": "mystack",
+    "service_name": "myservice",
+    "log_format": "nginx",
+    "log_type": "service_log",
+    "@timestamp": "2010-08-23T11:50:59+08:00"
+  },
+  "fields": {
+    "@timestamp": [
+      1282535459000
+    ]
+  },
+  "sort": [
+    1282535459000
+  ]
+}
+
 ```
 
 ## Attention
@@ -353,6 +393,109 @@ spec:
       path: /var/log/volumes/namespaceA/mystack/myservice/apacheType/
       type: DirectoryOrCreate
 ```
+
+## Different Target Support
+
+### Splunk
+* fluentd plugin: https://github.com/aiwantaozi/fluent-plugin-splunk-http-eventcollector.git
+* config
+```
+<match kubernetes.**>
+  @type splunk-http-eventcollector
+
+  # server: Splunk server host and port
+  # default: localhost:8088
+  server 192.168.1.183:8088
+
+  all_items true
+  # protocol: Connect to Splunk server via 'http' or 'https'
+  # default: https
+  protocol http
+
+  # verify: SSL server verification
+  # default: true
+  # verify false
+
+  # token: the token issued
+  token 94233fd4-58eb-45ff-a8b6-c67c49d0140c
+
+  #
+  # Event Parameters
+  #
+
+  # host: 'host' parameter passed to Splunk
+
+  # index: 'index' parameter passed to Splunk (REST only)
+  # default: <none>
+  # index main
+
+  # check_index: 'check-index' parameter passed to Splunk (REST only)
+  # default: <none>
+  # check_index false
+
+  # host: 'source' parameter passed to Splunk
+  # default: {TAG}
+  #
+  # "{TAG}" will be replaced by fluent tags at runtime
+  # source {TAG}
+
+  # sourcetype: 'sourcetype' parameter passed to Splunk
+  # default: fluent
+  sourcetype testsource
+
+  #
+  # Formatting Parameters
+  #
+
+  # time_format: the time format of each event
+  # value: none, unixtime, localtime, or any time format string
+  # default: localtime
+  time_format localtime
+
+  # format: the text format of each event
+  # value: json, kvp, or text
+  # default: json
+  #
+  # input = {"x":1, "y":"xyz", "message":"Hello, world!"}
+  # 
+  # 'json' is JSON encoding:
+  #   {"x":1,"y":"xyz","message":"Hello, world!"}
+  # 
+  # 'kvp' is "key=value" pairs, which is automatically detected as fields by Splunk:
+  #   x="1" y="xyz" message="Hello, world!"
+  # 
+  # 'text' outputs the value of "message" as is, with "key=value" pairs for others:
+  #   [x="1" y="xyz"] Hello, world!
+  format json
+
+  #
+  # Buffering Parameters
+  #
+
+  # Standard parameters for buffering.  See documentation for details:
+  #   http://docs.fluentd.org/articles/buffer-plugin-overview
+  buffer_type memory
+  buffer_queue_limit 16
+
+  # buffer_chunk_limit: The maxium size of POST data in a single API call.
+  # 
+  # This value should be reasonablly small since the current implementation
+  # of out_splunk-http-eventcollector converts a chunk to POST data on memory before API calls.
+  # The default value should be good enough.
+  buffer_chunk_limit 8m
+
+  # flush_interval: The interval of API requests.
+  # 
+  # Make sure that this value is sufficiently large to make successive API calls.
+  # Note that a different 'source' creates a different API POST, each of which may
+  # take two or more seconds.  If you include "{TAG}" in the source parameter and
+  # this 'match' section recieves many tags, a single flush may take long time.
+  # (Run fluentd with -v to see verbose logs.)
+  flush_interval 1s
+</match>
+
+```
+
 
 ## Refference
 ### Fluentd
